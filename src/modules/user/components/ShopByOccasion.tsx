@@ -291,10 +291,10 @@ const ShopByOccasion = () => {
             const IconComponent = ICON_MAP[occasion.slug];
 
             if (availableSlugs !== undefined && occasions.length === 0) {
-    return null;
-  }
+              return null;
+            }
 
-  return (
+            return (
               <button
                 suppressHydrationWarning
                 key={occasion.slug}

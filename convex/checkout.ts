@@ -559,7 +559,10 @@ export const completeCheckout = mutation({
     let totalPrice = 0;
 
     // Fetch all product records (read-only — no DB writes yet)
-    const productSnapshots: { res: (typeof validReservations)[number]; product: NonNullable<Awaited<ReturnType<typeof ctx.db.get<"products">>>>}[] = [];
+    const productSnapshots: {
+      res: (typeof validReservations)[number];
+      product: NonNullable<Awaited<ReturnType<typeof ctx.db.get<"products">>>>;
+    }[] = [];
     for (const res of validReservations) {
       const product = await ctx.db.get(res.productId);
       if (!product) throw new Error("A reserved product no longer exists.");
@@ -636,7 +639,11 @@ export const completeCheckout = mutation({
             }
             // free_shipping: calculatedDiscount stays 0
             couponDiscount = Math.min(calculatedDiscount, totalPrice);
-            couponToRedeem = { _id: coupon._id, currentUsageCount: coupon.currentUsageCount, discountAmount: couponDiscount };
+            couponToRedeem = {
+              _id: coupon._id,
+              currentUsageCount: coupon.currentUsageCount,
+              discountAmount: couponDiscount,
+            };
           }
         }
       }
@@ -944,8 +951,7 @@ export const _recoverPaymentFromWebhook = internalMutation({
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .collect();
 
-    const address =
-      addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
+    const address = addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
 
     if (!address) {
       console.error(
@@ -965,9 +971,7 @@ export const _recoverPaymentFromWebhook = internalMutation({
     let totalPrice = 0;
     const productSnapshots: {
       res: (typeof validReservations)[number];
-      product: NonNullable<
-        Awaited<ReturnType<typeof ctx.db.get<"products">>>
-      >;
+      product: NonNullable<Awaited<ReturnType<typeof ctx.db.get<"products">>>>;
     }[] = [];
 
     for (const res of validReservations) {

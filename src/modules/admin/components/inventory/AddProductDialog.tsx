@@ -352,7 +352,9 @@ export function AddProductDialog() {
       if (isSubmittingRef.current || loading) return;
       if (!hasPartialDraftData) {
         if (!autoSaved) {
-          toast.error("Enter at least a product name or detail to save a draft");
+          toast.error(
+            "Enter at least a product name or detail to save a draft",
+          );
         }
         return;
       }

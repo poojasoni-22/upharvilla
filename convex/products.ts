@@ -382,9 +382,7 @@ export const getFilteredProducts = query({
     // Filter by category (e.g. "customized-gifts", "corporate-gifts")
     if (args.category) {
       const catLower = args.category.toLowerCase();
-      products = products.filter(
-        (p) => p.category.toLowerCase() === catLower,
-      );
+      products = products.filter((p) => p.category.toLowerCase() === catLower);
     }
 
     // Filter by special boolean flags (new-arrival, trending, etc.)
@@ -589,7 +587,9 @@ export const getProductsByOccasion = query({
     const cap = args.limit ?? 50;
     const candidates = [args.tag, ...(args.label ? [args.label] : [])];
     const targetLowers = candidates.map((c) => c.toLowerCase().trim());
-    const targetSlugs = candidates.map((c) => toOccasionSlug(c)).filter(Boolean);
+    const targetSlugs = candidates
+      .map((c) => toOccasionSlug(c))
+      .filter(Boolean);
     const results = [];
 
     // Stream through bounded indexed products, stop early once we have enough
