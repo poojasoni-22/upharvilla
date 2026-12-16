@@ -28,11 +28,11 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { DescriptionEditor } from "./DescriptionEditor";
 import { compressGalleryImage, compressThumbnail } from "@/lib/image-compress";
 import { prewarmImageKitCache } from "@/lib/imagekit-url";
 import { getPremiumColor } from "@/lib/utils";
 import { api } from "../../../../../convex/_generated/api";
+import { DescriptionEditor } from "./DescriptionEditor";
 
 const TAG_PRESETS: Record<string, string[]> = {
   "Customized Gifts": [

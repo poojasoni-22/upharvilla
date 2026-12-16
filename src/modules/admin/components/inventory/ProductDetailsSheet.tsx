@@ -1,6 +1,5 @@
 "use client";
 
-import { FormattedDescription } from "@/components/FormattedDescription";
 import { useMutation, useQuery } from "convex/react";
 import {
   Calendar,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
+import { FormattedDescription } from "@/components/FormattedDescription";
 import {
   AlertDialog,
   AlertDialogAction,

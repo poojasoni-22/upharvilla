@@ -34,11 +34,11 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { DescriptionEditor } from "./DescriptionEditor";
 import { compressThumbnail } from "@/lib/image-compress";
 import { prewarmImageKitCache } from "@/lib/imagekit-url";
 import { getPremiumColor } from "@/lib/utils";
 import { api } from "../../../../../convex/_generated/api";
+import { DescriptionEditor } from "./DescriptionEditor";
 
 // Tag presets matching the navigation mega-menu structure
 const TAG_PRESETS: Record<string, string[]> = {
