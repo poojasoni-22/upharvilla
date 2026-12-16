@@ -5,16 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const RELATIONSHIPS = [
-  "Him",
-  "Her",
-  "Kids",
-  "Friend",
-  "Girlfriend",
-  "Boyfriend",
-  "Wife",
-  "Husband",
-];
+const RELATIONSHIPS = ["Him", "Her", "Kids", "Friend"];
 
 const RELATIONSHIP_AVATARS: Record<string, string> = {
   Him: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80",
@@ -22,13 +13,6 @@ const RELATIONSHIP_AVATARS: Record<string, string> = {
   Kids: "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=120&h=120&q=80",
   Friend:
     "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80",
-  Girlfriend:
-    "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=120&h=120&q=80",
-  Boyfriend:
-    "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=120&h=120&q=80",
-  Wife: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=120&h=120&q=80",
-  Husband:
-    "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=120&h=120&q=80",
 };
 
 interface RelationshipSelectorProps {
@@ -147,18 +131,18 @@ export default function RelationshipSelector({
           <style>{`
             @keyframes relationship-marquee {
               0% { transform: translateX(0); }
-              100% { transform: translateX(-33.333%); }
+              100% { transform: translateX(-50%); }
             }
             .relationship-track {
               display: flex;
               gap: 8px;
               width: max-content;
-              animation: relationship-marquee 30s linear infinite;
+              animation: relationship-marquee 24s linear infinite;
             }
             @media (min-width: 768px) {
               .relationship-track {
                 gap: 14px;
-                animation-duration: 35s;
+                animation-duration: 30s;
               }
             }
             .relationship-track:hover,
@@ -167,8 +151,8 @@ export default function RelationshipSelector({
             }
           `}</style>
 
-          <div className="relationship-track px-2 md:px-4">
-            {[0, 1, 2].map((setIdx) =>
+          <div className="relationship-track">
+            {[0, 1, 2, 3, 4, 5].map((setIdx) =>
               RELATIONSHIPS.map((rel) => renderPill(rel, `${setIdx}-${rel}`)),
             )}
           </div>
@@ -185,21 +169,21 @@ export default function RelationshipSelector({
             <style>{`
               @keyframes static-pills-scroll {
                 0% { transform: translateX(0); }
-                100% { transform: translateX(-33.333%); }
+                100% { transform: translateX(-50%); }
               }
               .static-pills-track {
                 display: flex;
                 gap: 8px;
                 width: max-content;
-                animation: static-pills-scroll 22s linear infinite;
+                animation: static-pills-scroll 20s linear infinite;
               }
               .static-pills-track:active {
                 animation-play-state: paused;
               }
             `}</style>
 
-            <div className="static-pills-track px-2">
-              {[0, 1, 2].map((setIdx) =>
+            <div className="static-pills-track">
+              {[0, 1, 2, 3, 4, 5].map((setIdx) =>
                 RELATIONSHIPS.map((rel) =>
                   renderPill(rel, `static-${setIdx}-${rel}`),
                 ),

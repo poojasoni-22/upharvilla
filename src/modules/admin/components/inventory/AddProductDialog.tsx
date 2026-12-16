@@ -76,6 +76,7 @@ const TAG_PRESETS: Record<string, string[]> = {
     "Photo Frames",
     "LED Frames",
     "Acrylic Frames",
+    "3D Frame",
     "Fresh Flower Bouquet",
     "Artificial Bouquet",
     "Frame + Bouquet Combo",
@@ -106,16 +107,7 @@ const CATEGORY_TO_PRESET_KEY: Record<string, string> = {
   "shop-by-occasion": "Shop by Occasion",
 };
 
-const RECIPIENT_OPTIONS = [
-  "Him",
-  "Her",
-  "Kids",
-  "Friend",
-  "Girlfriend",
-  "Boyfriend",
-  "Wife",
-  "Husband",
-];
+const RECIPIENT_OPTIONS = ["Him", "Her", "Kids", "Friend"];
 
 type CategoryValue = (typeof CATEGORIES)[number]["value"];
 

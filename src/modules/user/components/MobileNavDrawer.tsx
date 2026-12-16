@@ -115,6 +115,23 @@ const navItems: NavItem[] = [
     ],
   },
   {
+    title: "Frames & Bouquet",
+    categories: [
+      {
+        heading: "Frames",
+        links: ["Photo Frames", "LED Frames", "Acrylic Frames", "3D Frame"],
+      },
+      {
+        heading: "Bouquets",
+        links: ["Fresh Flower Bouquet", "Artificial Bouquet"],
+      },
+      {
+        heading: "Combos",
+        links: ["Frame + Bouquet Combo"],
+      },
+    ],
+  },
+  {
     title: "Shop by Occasion",
     categories: [
       {

@@ -177,6 +177,38 @@ const navItems: NavItem[] = [
     ],
   },
   {
+    title: "Frames & Bouquet",
+    hasDropdown: true,
+    categorySlug: "frames-bouquet",
+    align: "center",
+    categories: [
+      {
+        heading: "Frames",
+        links: ["Photo Frames", "LED Frames", "Acrylic Frames", "3D Frame"],
+      },
+      {
+        heading: "Bouquets",
+        links: ["Fresh Flower Bouquet", "Artificial Bouquet"],
+      },
+      {
+        heading: "Combos",
+        links: ["Frame + Bouquet Combo"],
+      },
+    ],
+    images: [
+      {
+        src: "/category-personalised.webp",
+        alt: "Photo Frames",
+        label: "Photo Frames",
+      },
+      {
+        src: "/nav-exclusive-bouquet.webp",
+        alt: "Fresh Flower Bouquet",
+        label: "Fresh Flower Bouquet",
+      },
+    ],
+  },
+  {
     title: "Shop by Occasion",
     hasDropdown: true,
     categorySlug: "shop-by-occasion",

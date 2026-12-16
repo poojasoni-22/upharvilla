@@ -57,6 +57,7 @@ const SUBCATEGORIES_MAP: Record<string, string[]> = {
     "Photo Frames",
     "LED Frames",
     "Acrylic Frames",
+    "3D Frame",
     "Fresh Flower Bouquet",
     "Artificial Bouquet",
     "Frame + Bouquet Combo",
