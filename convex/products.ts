@@ -1,7 +1,7 @@
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query } from "./_generated/server";
 import {
   decrementCounter,
@@ -285,7 +285,7 @@ export const getFilteredProducts = query({
     searchTerm: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    let products;
+    let products: Doc<"products">[];
     if (args.searchTerm) {
       const term = args.searchTerm.toLowerCase().trim();
       const nameMatches = await ctx.db
@@ -303,12 +303,69 @@ export const getFilteredProducts = query({
           productIds.add(p._id);
         }
       }
+    } else if (args.category) {
+      const catLower = args.category.toLowerCase();
+      const validCategories = [
+        "customized-gifts",
+        "corporate-gifts",
+        "hampers",
+        "frames-bouquet",
+        "shop-by-occasion",
+        "new-arrivals",
+      ] as const;
+      const matchedCategory = validCategories.find((c) => c === catLower);
+      if (matchedCategory) {
+        products = await ctx.db
+          .query("products")
+          .withIndex("by_category_active", (q) =>
+            q.eq("category", matchedCategory).eq("isActive", true),
+          )
+          .order("desc")
+          .take(300);
+      } else {
+        products = [];
+      }
+    } else if (args.flag) {
+      switch (args.flag) {
+        case "new-arrival":
+          products = await ctx.db
+            .query("products")
+            .withIndex("by_new_arrival_active", (q) =>
+              q.eq("markNewArrival", true).eq("isActive", true),
+            )
+            .take(300);
+          break;
+        case "trending":
+          products = await ctx.db
+            .query("products")
+            .withIndex("by_trending_active", (q) =>
+              q.eq("markTrending", true).eq("isActive", true),
+            )
+            .take(300);
+          break;
+        case "most-sold":
+          products = await ctx.db
+            .query("products")
+            .withIndex("by_most_sold_active", (q) =>
+              q.eq("markMostSold", true).eq("isActive", true),
+            )
+            .take(300);
+          break;
+        case "most-purchased":
+          products = await ctx.db
+            .query("products")
+            .withIndex("by_most_purchased_active", (q) =>
+              q.eq("markMostPurchased", true).eq("isActive", true),
+            )
+            .take(300);
+          break;
+      }
     } else {
       products = await ctx.db
         .query("products")
         .withIndex("by_active_launched_at", (q) => q.eq("isActive", true))
         .order("desc")
-        .take(200);
+        .take(500);
     }
 
     // Filter by search term in memory if it was search-indexed, but now we split by keywords
@@ -514,28 +571,76 @@ export const getRecommendations = query({
  * Products are matched when their `tags` array includes the given tag string
  * (e.g. "fathers-day", "birthday").
  */
+const toOccasionSlug = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 export const getProductsByOccasion = query({
   args: {
     tag: v.string(),
+    label: v.optional(v.string()),
     limit: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const cap = args.limit ?? 50;
-    const tagLower = args.tag.toLowerCase();
+    const candidates = [args.tag, ...(args.label ? [args.label] : [])];
+    const targetLowers = candidates.map((c) => c.toLowerCase().trim());
+    const targetSlugs = candidates.map((c) => toOccasionSlug(c)).filter(Boolean);
     const results = [];
 
-    // Stream through indexed products, stop early once we have enough
-    for await (const p of ctx.db
+    // Stream through bounded indexed products, stop early once we have enough
+    const candidatesToScan = await ctx.db
       .query("products")
       .withIndex("by_active_launched_at", (q) => q.eq("isActive", true))
-      .order("desc")) {
-      if (p.tags.some((t) => t.toLowerCase() === tagLower)) {
+      .order("desc")
+      .take(500);
+
+    for (const p of candidatesToScan) {
+      const matchesTags = p.tags.some((t) => {
+        const lower = t.toLowerCase().trim();
+        const slug = toOccasionSlug(t);
+        return targetLowers.includes(lower) || targetSlugs.includes(slug);
+      });
+      const matchesSubCategory =
+        p.subCategory !== undefined &&
+        (targetLowers.includes(p.subCategory.toLowerCase().trim()) ||
+          targetSlugs.includes(toOccasionSlug(p.subCategory)));
+
+      if (matchesTags || matchesSubCategory) {
         results.push(p);
         if (results.length >= cap) break;
       }
     }
 
     return results;
+  },
+});
+
+export const getOccasionSlugsWithProducts = query({
+  args: {},
+  handler: async (ctx) => {
+    const slugs = new Set<string>();
+    const activeProducts = await ctx.db
+      .query("products")
+      .withIndex("by_active_launched_at", (q) => q.eq("isActive", true))
+      .order("desc")
+      .take(500);
+
+    for (const p of activeProducts) {
+      for (const t of p.tags) {
+        const s = toOccasionSlug(t);
+        if (s) slugs.add(s);
+      }
+      if (p.subCategory) {
+        const s = toOccasionSlug(p.subCategory);
+        if (s) slugs.add(s);
+      }
+    }
+    return Array.from(slugs);
   },
 });
 

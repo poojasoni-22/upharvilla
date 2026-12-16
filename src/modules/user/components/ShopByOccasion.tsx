@@ -104,6 +104,7 @@ function OccasionProducts({
 }) {
   const products = useQuery(api.products.getProductsByOccasion, {
     tag,
+    label: occasionLabel,
     limit: 5,
   });
 
@@ -189,11 +190,20 @@ function OccasionProducts({
   );
 }
 
+const toOccasionSlug = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/['’]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 const ShopByOccasion = () => {
   const dbOccasions = useQuery(api.occasions.getOccasions);
+  const availableSlugs = useQuery(api.products.getOccasionSlugsWithProducts);
 
-  const occasions: Occasion[] = (() => {
+  const allOccasions: Occasion[] = (() => {
     if (!dbOccasions || dbOccasions.length === 0) {
       return [...DEFAULT_OCCASIONS];
     }
@@ -205,20 +215,34 @@ const ShopByOccasion = () => {
     }));
   })();
 
+  const occasions: Occasion[] = (() => {
+    if (availableSlugs === undefined) return allOccasions;
+    const slugSet = new Set(availableSlugs);
+    return allOccasions.filter(
+      (o) =>
+        slugSet.has(o.slug.toLowerCase()) ||
+        slugSet.has(toOccasionSlug(o.label)),
+    );
+  })();
+
   const [activeIdx, setActiveIdx] = useState(0);
   const [prevIdx, setPrevIdx] = useState(0);
   const tabsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    setActiveIdx(0);
-    setPrevIdx(0);
-  }, []);
+  const safeActiveIdx =
+    occasions.length > 0 ? Math.min(activeIdx, occasions.length - 1) : 0;
 
-  const activeOccasion = occasions[activeIdx];
-  const direction = activeIdx >= prevIdx ? 1 : -1;
+  useEffect(() => {
+    if (activeIdx !== safeActiveIdx) {
+      setActiveIdx(safeActiveIdx);
+    }
+  }, [activeIdx, safeActiveIdx]);
+
+  const activeOccasion = occasions[safeActiveIdx];
+  const direction = safeActiveIdx >= prevIdx ? 1 : -1;
 
   const handleTabClick = (idx: number) => {
-    setPrevIdx(activeIdx);
+    setPrevIdx(safeActiveIdx);
     setActiveIdx(idx);
   };
 
@@ -241,6 +265,10 @@ const ShopByOccasion = () => {
     }
   }, [activeIdx]);
 
+  if (availableSlugs !== undefined && occasions.length === 0) {
+    return null;
+  }
+
   return (
     <section className="py-2 md:py-8 lg:py-12 bg-white">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 lg:px-16 xl:px-20">
@@ -259,10 +287,14 @@ const ShopByOccasion = () => {
           style={{ scrollbarWidth: "none" }}
         >
           {occasions.map((occasion, idx) => {
-            const isActive = idx === activeIdx;
+            const isActive = idx === safeActiveIdx;
             const IconComponent = ICON_MAP[occasion.slug];
 
-            return (
+            if (availableSlugs !== undefined && occasions.length === 0) {
+    return null;
+  }
+
+  return (
               <button
                 suppressHydrationWarning
                 key={occasion.slug}
@@ -315,7 +347,7 @@ const ShopByOccasion = () => {
             exit={{ opacity: 0, x: direction * -24 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
             className={`bg-[#fff9ee] p-3 md:p-4 lg:p-5 ${
-              activeIdx === 0
+              safeActiveIdx === 0
                 ? "rounded-xl md:rounded-2xl rounded-tl-none md:rounded-tl-none"
                 : "rounded-xl md:rounded-2xl"
             } relative z-0`}
