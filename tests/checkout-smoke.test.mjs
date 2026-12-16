@@ -40,7 +40,12 @@ function calculateCheckoutTotalRupees(items, coupon) {
   }
 
   const finalAmount = Math.max(0, totalPrice - couponDiscount) + PLATFORM_FEE;
-  return { totalPrice, couponDiscount, finalAmount, paise: Math.round(finalAmount * 100) };
+  return {
+    totalPrice,
+    couponDiscount,
+    finalAmount,
+    paise: Math.round(finalAmount * 100),
+  };
 }
 
 // Mirrors convex/products.ts toOccasionSlug
@@ -62,10 +67,22 @@ test("Razorpay HMAC-SHA256 verification accepts valid signature and rejects tamp
     .update(`${orderId}|${paymentId}`)
     .digest("hex");
 
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, validSig, secret), true);
-  assert.equal(verifyRazorpaySignature(orderId, "pay_Tampered", validSig, secret), false);
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, "bad_sig", secret), false);
-  assert.equal(verifyRazorpaySignature(orderId, paymentId, validSig, "wrong_secret"), false);
+  assert.equal(
+    verifyRazorpaySignature(orderId, paymentId, validSig, secret),
+    true,
+  );
+  assert.equal(
+    verifyRazorpaySignature(orderId, "pay_Tampered", validSig, secret),
+    false,
+  );
+  assert.equal(
+    verifyRazorpaySignature(orderId, paymentId, "bad_sig", secret),
+    false,
+  );
+  assert.equal(
+    verifyRazorpaySignature(orderId, paymentId, validSig, "wrong_secret"),
+    false,
+  );
 });
 
 test("Checkout total calculation enforces server platform fee and coupon caps", () => {
@@ -100,6 +117,9 @@ test("Checkout total calculation enforces server platform fee and coupon caps", 
 test("Occasion slug normalization matches admin labels to storefront slugs", () => {
   assert.equal(toOccasionSlug("Anniversary"), "anniversary");
   assert.equal(toOccasionSlug("Mother's Day"), "mothers-day");
-  assert.equal(toOccasionSlug("Gratitude & Appreciation"), "gratitude-appreciation");
+  assert.equal(
+    toOccasionSlug("Gratitude & Appreciation"),
+    "gratitude-appreciation",
+  );
   assert.equal(toOccasionSlug("  Baby Shower  "), "baby-shower");
 });
