@@ -15,6 +15,7 @@ function parseDescription(text: string): Block[] {
   for (const rawLine of lines) {
     const trimmed = rawLine.trim();
     if (!trimmed) {
+      // Blank line closes the current paragraph so consecutive paragraphs stay separated
       const last = blocks[blocks.length - 1];
       if (last?.type === "p") {
         blocks.push({ type: "p", lines: [] });
