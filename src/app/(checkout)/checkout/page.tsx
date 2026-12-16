@@ -265,6 +265,12 @@ function CheckoutPageContent() {
       );
       return;
     }
+    if (typeof window === "undefined" || !(window as any).Razorpay) {
+      toast.error(
+        "Payment gateway is still loading. Please wait a moment and try again.",
+      );
+      return;
+    }
 
     try {
       setIsProcessingPayment(true);
@@ -317,6 +323,12 @@ function CheckoutPageContent() {
       };
 
       const rzp = new (window as any).Razorpay(options);
+      rzp.on("payment.failed", (response: any) => {
+        const reason =
+          response?.error?.description || "Payment failed. Please try again.";
+        toast.error(reason);
+        setIsProcessingPayment(false);
+      });
       rzp.open();
     } catch (e: any) {
       toast.error(e?.message || "Failed to initiate Razorpay checkout.");

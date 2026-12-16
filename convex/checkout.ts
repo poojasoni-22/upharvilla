@@ -86,13 +86,13 @@ export const _checkCheckoutRateLimit = internalQuery({
 export const _getReservationsWithProducts = internalQuery({
   args: { userId: v.string() },
   handler: async (ctx, args) => {
-    const _now = Date.now();
+    const now = Date.now();
     const uid = args.userId as Id<"user">;
 
     const valid = await ctx.db
       .query("reservations")
       .withIndex("by_user_active", (q) =>
-        q.eq("userId", uid).eq("status", "reserved"),
+        q.eq("userId", uid).eq("status", "reserved").gt("expiresAt", now),
       )
       .collect();
 
