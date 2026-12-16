@@ -34,7 +34,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { DescriptionEditor } from "./DescriptionEditor";
 import { compressThumbnail } from "@/lib/image-compress";
 import { prewarmImageKitCache } from "@/lib/imagekit-url";
 import { getPremiumColor } from "@/lib/utils";
@@ -383,17 +383,12 @@ export function AddProductDialog() {
           </div>
 
           {/* Description */}
-          <div className="grid gap-1.5">
-            <Label htmlFor="product-description">Description</Label>
-            <Textarea
-              id="product-description"
-              placeholder="Describe this product..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={loading}
-              className="min-h-20 bg-card"
-            />
-          </div>
+          <DescriptionEditor
+            id="product-description"
+            value={description}
+            onChange={setDescription}
+            disabled={loading}
+          />
 
           {/* Price & Stock – side by side */}
           <div className="grid grid-cols-2 gap-3">

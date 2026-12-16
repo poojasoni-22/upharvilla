@@ -22,6 +22,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { FormattedDescription } from "@/components/FormattedDescription";
 import { authClient } from "@/lib/auth-client";
 import { productDetailUrl } from "@/lib/imagekit-url";
 import { api } from "../../../../convex/_generated/api";
@@ -34,6 +35,7 @@ interface ProductDetailsProps {
 export const ProductDetails = ({ product }: ProductDetailsProps) => {
   const [isAddedToCart, setIsAddedToCart] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const [couponInput, setCouponInput] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState<{
     code: string;
@@ -864,6 +866,47 @@ export const ProductDetails = ({ product }: ProductDetailsProps) => {
               </span>
             </div>
           </div>
+
+          {/* Product Description */}
+          {product?.description?.trim() && (() => {
+            const desc = product.description.trim();
+            const isLongDescription =
+              desc.length > 320 || desc.split(/\r?\n/).length > 6;
+            const showCollapsed = isLongDescription && !isDescriptionExpanded;
+
+            return (
+              <div className="rounded-xl border border-neutral-200/80 bg-white overflow-hidden">
+                <div className="px-4 py-2.5 sm:py-3 border-b border-neutral-100 bg-neutral-50/60">
+                  <h4 className="text-xs sm:text-sm font-semibold text-neutral-800 tracking-wide">
+                    Product Description
+                  </h4>
+                </div>
+                <div className="p-3.5 sm:p-4">
+                  <div
+                    className={`relative ${
+                      showCollapsed ? "max-h-40 overflow-hidden" : ""
+                    }`}
+                  >
+                    <FormattedDescription text={desc} />
+                    {showCollapsed && (
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
+                    )}
+                  </div>
+                  {isLongDescription && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setIsDescriptionExpanded((prev) => !prev)
+                      }
+                      className="mt-2.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      {isDescriptionExpanded ? "Show less" : "Read more"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Coupon Input Section */}
           <div className="flex flex-col gap-1.5 sm:gap-2">

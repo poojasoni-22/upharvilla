@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { DescriptionEditor } from "./DescriptionEditor";
 import { compressGalleryImage, compressThumbnail } from "@/lib/image-compress";
 import { prewarmImageKitCache } from "@/lib/imagekit-url";
 import { getPremiumColor } from "@/lib/utils";
@@ -472,21 +472,13 @@ export const ProductEditForm = forwardRef<
       </div>
 
       {/* Description */}
-      <div className="grid gap-1.5">
-        <Label
-          htmlFor="edit-description"
-          className="text-xs font-bold uppercase tracking-wider text-muted-foreground"
-        >
-          Description
-        </Label>
-        <Textarea
-          id="edit-description"
-          value={editDescription}
-          onChange={(e) => setEditDescription(e.target.value)}
-          className="min-h-24 bg-card border-neutral-300 focus-visible:ring-[#ad8de9] text-sm leading-relaxed rounded-lg"
-          placeholder="Product description..."
-        />
-      </div>
+      <DescriptionEditor
+        id="edit-description"
+        value={editDescription}
+        onChange={setEditDescription}
+        labelClassName="text-xs font-bold uppercase tracking-wider text-muted-foreground"
+        textareaClassName="min-h-28 bg-card border-neutral-300 focus-visible:ring-[#ad8de9] text-sm leading-relaxed rounded-lg"
+      />
 
       {/* Price & Stock - side by side */}
       <div className="grid grid-cols-2 gap-3">
