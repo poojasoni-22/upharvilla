@@ -122,6 +122,7 @@ type CategoryValue = (typeof CATEGORIES)[number]["value"];
 export function AddProductDialog() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
 
   // Form state
   const [name, setName] = useState("");
@@ -249,6 +250,7 @@ export function AddProductDialog() {
       setLoading(true);
       const currentName = name.trim();
       const currentThumbnailFile = thumbnailFile;
+      isSubmittingRef.current = true;
 
       try {
         // 1. Create product immediately with no thumbnail
@@ -313,6 +315,7 @@ export function AddProductDialog() {
         console.error("Product creation error:", error);
         toast.error("Failed to create product. Please try again.");
       } finally {
+        isSubmittingRef.current = false;
         setLoading(false);
       }
     },
@@ -339,8 +342,134 @@ export function AddProductDialog() {
     ],
   );
 
+  const hasPartialDraftData = Boolean(
+    name.trim() ||
+      description.trim() ||
+      price.trim() ||
+      category ||
+      subCategory ||
+      tags.length > 0 ||
+      thumbnailFile ||
+      selectedRecipients.length > 0 ||
+      sizes.length > 0 ||
+      colors.length > 0,
+  );
+
+  const handleSaveDraft = useCallback(
+    async (autoSaved = false) => {
+      if (isSubmittingRef.current || loading) return;
+      if (!hasPartialDraftData) {
+        if (!autoSaved) {
+          toast.error("Enter at least a product name or detail to save a draft");
+        }
+        return;
+      }
+
+      isSubmittingRef.current = true;
+      setLoading(true);
+      const draftName = name.trim() || "Untitled Draft";
+      const currentThumbnailFile = thumbnailFile;
+      const draftCategory = (category || "customized-gifts") as CategoryValue;
+
+      try {
+        const productId = await createProduct({
+          name: draftName,
+          description: description.trim(),
+          price: Number(price) || 0,
+          thumbnail: "",
+          category: draftCategory,
+          subCategory: subCategory || undefined,
+          recipients:
+            selectedRecipients.length > 0 ? selectedRecipients : undefined,
+          tags,
+          stock: Number(stock) || 0,
+          markNewArrival,
+          markTrending,
+          markMostPurchased,
+          markMostSold,
+          isDraft: true,
+          variants: {
+            sizes: sizes.length > 0 ? sizes : undefined,
+            colors: colors.length > 0 ? colors : undefined,
+          },
+        });
+
+        toast.success(
+          autoSaved
+            ? `Saved "${draftName}" to Drafts (inactive)`
+            : `"${draftName}" saved as Draft (inactive)`,
+        );
+        resetForm();
+        setOpen(false);
+
+        if (currentThumbnailFile) {
+          (async () => {
+            try {
+              const authParams = await authenticator();
+              const compressedFile =
+                await compressThumbnail(currentThumbnailFile);
+              const uploadResponse = await upload({
+                file: compressedFile,
+                fileName: `thumb_${Date.now()}`,
+                folder: "/products/thumbnails",
+                ...authParams,
+              });
+              const thumbnailImageUrl = uploadResponse.url;
+              prewarmImageKitCache(thumbnailImageUrl);
+              await updateProduct({
+                id: productId,
+                thumbnail: thumbnailImageUrl,
+              });
+            } catch (error) {
+              console.error("Background draft thumbnail upload error:", error);
+            }
+          })();
+        }
+      } catch (error) {
+        console.error("Draft save error:", error);
+        toast.error("Failed to save draft.");
+      } finally {
+        isSubmittingRef.current = false;
+        setLoading(false);
+      }
+    },
+    [
+      hasPartialDraftData,
+      loading,
+      name,
+      description,
+      price,
+      category,
+      subCategory,
+      selectedRecipients,
+      tags,
+      stock,
+      thumbnailFile,
+      markNewArrival,
+      markTrending,
+      markMostPurchased,
+      markMostSold,
+      sizes,
+      colors,
+      createProduct,
+      updateProduct,
+      resetForm,
+      authenticator,
+    ],
+  );
+
+  const handleDialogOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && open && !loading && !isSubmittingRef.current) {
+      if (hasPartialDraftData) {
+        void handleSaveDraft(true);
+        return;
+      }
+    }
+    setOpen(nextOpen);
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogTrigger asChild>
         <Button id="add-product-btn" size="lg">
           <HugeiconsIcon
@@ -795,14 +924,25 @@ export function AddProductDialog() {
           />
 
           {/* Footer */}
-          <DialogFooter className="pt-2">
+          <DialogFooter className="pt-2 gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => {
+                resetForm();
+                setOpen(false);
+              }}
+              disabled={loading}
+            >
+              Discard
+            </Button>
             <Button
               type="button"
               variant="outline"
-              onClick={() => setOpen(false)}
+              onClick={() => void handleSaveDraft(false)}
               disabled={loading}
             >
-              Cancel
+              Save as Draft
             </Button>
             <Button type="submit" disabled={loading}>
               {loading ? (

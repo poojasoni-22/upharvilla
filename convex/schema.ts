@@ -44,6 +44,7 @@ export default defineSchema({
       }),
     ),
 
+    isDraft: v.optional(v.boolean()),
     isActive: v.boolean(), // product is active or owner wants to remove it or discontinue.
   })
     .index("by_slug", ["slug"])

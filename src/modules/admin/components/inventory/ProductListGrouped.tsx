@@ -140,6 +140,9 @@ export function ProductListGrouped({
     });
   }
 
+  const draftProducts = filteredProducts.filter((p) => p.isDraft === true);
+  const nonDraftProducts = filteredProducts.filter((p) => p.isDraft !== true);
+
   const activeCategories = Object.keys(CATEGORIES_MAP).filter(
     (cat) => categoryFilter === "all" || categoryFilter === cat,
   );
@@ -172,10 +175,45 @@ export function ProductListGrouped({
     }).format(p);
 
   const hasAnyProducts = filteredProducts.length > 0;
+  const showDraftsSection =
+    statusFilter !== "active" &&
+    (draftProducts.length > 0 || (!search.trim() && categoryFilter === "all"));
+
+  const draftIds = draftProducts.map((p) => p._id);
+  const allDraftsSelected =
+    draftIds.length > 0 && draftIds.every((id) => selectedIds.has(id));
+  const toggleDraftsAll = () => {
+    const next = new Set(selectedIds);
+    if (allDraftsSelected) {
+      draftIds.forEach((id) => next.delete(id));
+    } else {
+      draftIds.forEach((id) => next.add(id));
+    }
+    setSelectedIds(next);
+  };
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-top-2 duration-300">
-      {!hasAnyProducts && (
+      {showDraftsSection && (
+        <CategoryGroup
+          key="drafts"
+          catKey="drafts"
+          catLabel="Drafts"
+          catProducts={draftProducts}
+          allGroupSelected={allDraftsSelected}
+          onToggleGroupAll={toggleDraftsAll}
+          selectedIds={selectedIds}
+          setSelectedIds={setSelectedIds}
+          onOpenDetails={onOpenDetails}
+          onToggleActive={(id) => handleToggleActive(id as Id<"products">)}
+          onDeleteClick={(id) => setDeleteTarget(id as Id<"products">)}
+          formatPrice={formatPrice}
+          isEmptyCategory={draftProducts.length === 0}
+          emptyMessage="No draft products yet."
+        />
+      )}
+
+      {!hasAnyProducts && !showDraftsSection && (
         <div className="flex flex-col items-center justify-center py-20 border border-dashed border-neutral-200 dark:border-neutral-800 rounded-xl">
           <Package
             size={32}
@@ -190,10 +228,10 @@ export function ProductListGrouped({
         </div>
       )}
 
-      {hasAnyProducts &&
+      {(hasAnyProducts || showDraftsSection) &&
         activeCategories.map((catKey) => {
           const catLabel = CATEGORIES_MAP[catKey];
-          const catProducts = filteredProducts.filter(
+          const catProducts = nonDraftProducts.filter(
             (p) => p.category === catKey,
           );
 
@@ -283,6 +321,7 @@ interface CategoryGroupProps {
   onDeleteClick: (id: string) => void;
   formatPrice: (p: number) => string;
   isEmptyCategory: boolean;
+  emptyMessage?: string;
 }
 
 function CategoryGroup({
@@ -298,6 +337,7 @@ function CategoryGroup({
   onDeleteClick,
   formatPrice,
   isEmptyCategory,
+  emptyMessage,
 }: CategoryGroupProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -375,7 +415,7 @@ function CategoryGroup({
                     colSpan={10}
                     className="py-10 text-center text-sm text-muted-foreground"
                   >
-                    No products in this category yet.
+                    {emptyMessage || "No products in this category yet."}
                   </TableCell>
                 </TableRow>
               ) : (

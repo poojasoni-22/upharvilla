@@ -59,6 +59,7 @@ export function ProductDetailsSheet({
   );
 
   const toggleActive = useMutation(api.products.toggleActive);
+  const updateProduct = useMutation(api.products.update);
   const removeProduct = useMutation(api.products.remove);
 
   const formRef = React.useRef<ProductEditFormRef>(null);
@@ -66,6 +67,7 @@ export function ProductDetailsSheet({
   const [isEditing, setIsEditing] = React.useState(defaultEditMode);
   const [_isSaving, setIsSaving] = React.useState(false);
   const [isTogglingActive, setIsTogglingActive] = React.useState(false);
+  const [isPublishing, setIsPublishing] = React.useState(false);
   const [isDeleting, setIsDeleting] = React.useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = React.useState(false);
 
@@ -88,6 +90,23 @@ export function ProductDetailsSheet({
       toast.error(err.message || "Failed to update product status");
     } finally {
       setIsTogglingActive(false);
+    }
+  };
+
+  const handlePublishDraft = async () => {
+    if (!product) return;
+    setIsPublishing(true);
+    try {
+      await updateProduct({
+        id: product._id,
+        isDraft: false,
+        isActive: true,
+      });
+      toast.success("Draft published and activated!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to publish draft");
+    } finally {
+      setIsPublishing(false);
     }
   };
 
@@ -183,6 +202,14 @@ export function ProductDetailsSheet({
               >
                 {product.isActive ? "Active" : "Inactive"}
               </Badge>
+              {product.isDraft && (
+                <Badge
+                  variant="secondary"
+                  className="text-[10px] uppercase font-bold tracking-wider bg-amber-500/10 text-amber-700 border border-amber-500/20"
+                >
+                  Draft
+                </Badge>
+              )}
               <span className="text-[11px] text-muted-foreground flex items-center gap-1 bg-neutral-100 dark:bg-neutral-800 px-2.5 py-0.5 rounded-full font-medium">
                 <Calendar size={11} className="text-neutral-400" />
                 <span>Launched {formatDate(product.launchedAt)}</span>
@@ -199,27 +226,42 @@ export function ProductDetailsSheet({
               <div className="flex items-center gap-2 shrink-0">
                 {isEditing ? null : (
                   <>
-                    <Button
-                      onClick={handleToggleActive}
-                      disabled={isTogglingActive}
-                      variant="outline"
-                      size="sm"
-                      className="h-8 px-3 rounded-lg text-xs gap-1 border-neutral-300 dark:border-neutral-700"
-                    >
-                      {isTogglingActive ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : product.isActive ? (
-                        <>
-                          Deactivate{" "}
-                          <EyeOff className="h-3.5 w-3.5 text-neutral-500" />
-                        </>
-                      ) : (
-                        <>
-                          Activate{" "}
-                          <Eye className="h-3.5 w-3.5 text-neutral-500" />
-                        </>
-                      )}
-                    </Button>
+                    {product.isDraft ? (
+                      <Button
+                        onClick={handlePublishDraft}
+                        disabled={isPublishing}
+                        size="sm"
+                        className="h-8 px-3 rounded-lg text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm font-semibold"
+                      >
+                        {isPublishing ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          "Publish"
+                        )}
+                      </Button>
+                    ) : (
+                      <Button
+                        onClick={handleToggleActive}
+                        disabled={isTogglingActive}
+                        variant="outline"
+                        size="sm"
+                        className="h-8 px-3 rounded-lg text-xs gap-1 border-neutral-300 dark:border-neutral-700"
+                      >
+                        {isTogglingActive ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : product.isActive ? (
+                          <>
+                            Deactivate{" "}
+                            <EyeOff className="h-3.5 w-3.5 text-neutral-500" />
+                          </>
+                        ) : (
+                          <>
+                            Activate{" "}
+                            <Eye className="h-3.5 w-3.5 text-neutral-500" />
+                          </>
+                        )}
+                      </Button>
+                    )}
                     <Button
                       onClick={() => setIsDeleteDialogOpen(true)}
                       variant="outline"

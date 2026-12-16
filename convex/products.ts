@@ -102,6 +102,7 @@ export const list = query({
         category,
         subCategory,
         thumbnail,
+        isDraft,
         isActive,
         markNewArrival,
         markTrending,
@@ -121,6 +122,7 @@ export const list = query({
         category,
         subCategory,
         thumbnail,
+        isDraft,
         isActive,
         markNewArrival,
         markTrending,
@@ -557,6 +559,7 @@ export const create = mutation({
     markTrending: v.optional(v.boolean()),
     markMostPurchased: v.optional(v.boolean()),
     markMostSold: v.optional(v.boolean()),
+    isDraft: v.optional(v.boolean()),
     discount: v.optional(v.number()),
     variants: v.optional(
       v.object({
@@ -575,12 +578,13 @@ export const create = mutation({
 
     // Generate slug: lowercase, spaces → hyphens, strip specials, + 3-char random suffix
     const randomSuffix = Math.random().toString(36).substring(2, 5);
-    const slug = args.name
+    const slugBase = args.name
       .toLowerCase()
       .trim()
       .replace(/\s+/g, "-")
-      .replace(/[^a-z0-9-]/g, "")
-      .concat(`-${randomSuffix}`);
+      .replace(/[^a-z0-9-]/g, "");
+    const slug = `${slugBase || "draft-product"}-${randomSuffix}`;
+    const isDraft = args.isDraft === true;
 
     const productId = await ctx.db.insert("products", {
       name: args.name,
@@ -602,7 +606,9 @@ export const create = mutation({
       markMostSold: args.markMostSold,
       discount: args.discount,
       variants: args.variants,
-      isActive: true,
+      isDraft,
+      // All drafts must remain inactive until explicitly published
+      isActive: isDraft ? false : true,
     });
 
     await incrementCounter(ctx, "products");
@@ -634,6 +640,9 @@ export const toggleActive = mutation({
   handler: async (ctx, args) => {
     const product = await ctx.db.get(args.id);
     if (!product) throw new Error("Product not found");
+    if (product.isDraft) {
+      throw new Error("Publish this draft before activating it");
+    }
     await ctx.db.patch(args.id, { isActive: !product.isActive });
   },
 });
@@ -651,6 +660,7 @@ export const update = mutation({
     recipients: v.optional(v.array(v.string())),
     tags: v.optional(v.array(v.string())),
     stock: v.optional(v.number()),
+    isDraft: v.optional(v.boolean()),
     isActive: v.optional(v.boolean()),
     markNewArrival: v.optional(v.boolean()),
     markTrending: v.optional(v.boolean()),
@@ -697,6 +707,11 @@ export const update = mutation({
           );
         }
       }
+    }
+
+    // All drafts must remain inactive until explicitly published
+    if (fields.isDraft === true) {
+      fields.isActive = false;
     }
 
     await ctx.db.patch(id, fields);
