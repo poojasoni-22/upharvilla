@@ -22,6 +22,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { FormattedDescription } from "@/components/FormattedDescription";
 import { authClient } from "@/lib/auth-client";
 import { productDetailUrl } from "@/lib/imagekit-url";
 import { api } from "../../../../convex/_generated/api";
@@ -864,6 +865,16 @@ export const ProductDetails = ({ product }: ProductDetailsProps) => {
               </span>
             </div>
           </div>
+
+          {/* Product Description */}
+          {product?.description?.trim() && (
+            <div className="rounded-lg sm:rounded-xl border border-neutral-100/80 bg-neutral-50/50 p-3 sm:p-4">
+              <h4 className="text-[11px] sm:text-xs font-semibold text-neutral-700 uppercase tracking-wider mb-1.5 sm:mb-2">
+                Product Description
+              </h4>
+              <FormattedDescription text={product.description} />
+            </div>
+          )}
 
           {/* Coupon Input Section */}
           <div className="flex flex-col gap-1.5 sm:gap-2">
