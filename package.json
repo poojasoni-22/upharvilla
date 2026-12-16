@@ -2,6 +2,7 @@
   "name": "upharvilla",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.15.0",
   "scripts": {
     "dev": "cross-env NODE_OPTIONS='--max-old-space-size=4096' next dev",
     "build": "npx convex deploy --cmd 'next build'",
@@ -56,6 +57,7 @@
     "cross-env": "^10.1.0",
     "sharp": "^0.35.2",
     "tailwindcss": "^4",
+    "turbo": "^2.11.14",
     "typescript": "^5"
   }
 }

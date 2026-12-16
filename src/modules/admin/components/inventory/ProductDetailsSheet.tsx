@@ -1,5 +1,6 @@
 "use client";
 
+import { FormattedDescription } from "@/components/FormattedDescription";
 import { useMutation, useQuery } from "convex/react";
 import {
   Calendar,
@@ -244,12 +245,19 @@ export function ProductDetailsSheet({
                 Edit the details of {product.name}
               </SheetDescription>
             ) : (
-              <SheetDescription className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed font-normal block pt-1 px-0.5">
-                {product.description || (
-                  <span className="italic text-neutral-400">
-                    No description provided.
-                  </span>
-                )}
+              <SheetDescription asChild>
+                <div className="pt-1 px-0.5">
+                  {product.description?.trim() ? (
+                    <FormattedDescription
+                      text={product.description}
+                      className="text-xs text-neutral-500 dark:text-neutral-400"
+                    />
+                  ) : (
+                    <span className="text-xs italic text-neutral-400">
+                      No description provided.
+                    </span>
+                  )}
+                </div>
               </SheetDescription>
             )}
           </div>
