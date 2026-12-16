@@ -17,7 +17,7 @@ import { api } from "../../../../convex/_generated/api";
 
 interface SubCategory {
   heading: string;
-  links: string[];
+  links: (string | { label: string; link: string })[];
 }
 
 interface NavItem {
@@ -113,7 +113,6 @@ const navItems: NavItem[] = [
   {
     title: "Trending Gifts",
     hasDropdown: true,
-    categorySlug: "__flag:trending",
     align: "center",
     categories: [
       {
@@ -126,14 +125,17 @@ const navItems: NavItem[] = [
       },
       {
         heading: "More Collections",
-        links: ["Mini Budget Gifts", "New Arrivals"],
+        links: [
+          "Mini Budget Gifts",
+          { label: "New Arrivals", link: "/new-arrivals" },
+        ],
       },
     ],
     images: [
       {
         src: "/nav-exclusive-bouquet.webp",
-        alt: "Eclusive Bouquets",
-        label: "Eclusive Bouquets",
+        alt: "Exclusive Bouquets",
+        label: "Exclusive Bouquets",
       },
       {
         src: "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=400&auto=format&fit=crop&q=80",
@@ -265,7 +267,9 @@ export const Navigation = () => {
   // Controlled open state — set to "" to instantly close all menus
   const [openItem, setOpenItem] = useState("");
 
-  const closeMenu = () => setOpenItem("");
+  const closeMenu = () => {
+    requestAnimationFrame(() => setOpenItem(""));
+  };
 
   // ── Pull from homepage occasion tabs (single source of truth) ──
   const dbOccasions = useQuery(api.occasions.getOccasions);
@@ -510,7 +514,7 @@ export const Navigation = () => {
                     <NavigationMenuTrigger className="bg-transparent hover:text-primary text-[11px] md:text-xs lg:text-sm xl:text-base font-medium px-1 md:px-1.5 lg:px-3 xl:px-4 py-1 whitespace-nowrap transition-colors cursor-pointer data-[state=open]:text-primary">
                       {item.title}
                     </NavigationMenuTrigger>
-                    <NavigationMenuContent className="bg-white! border border-neutral-200 shadow-2xl rounded-xl p-4 md:p-5 lg:p-7 xl:p-10 z-50 md:absolute! md:w-[min(95vw,750px)]! lg:w-[min(92vw,1000px)]! xl:w-[1100px]! top-[calc(100%+14px)]! left-1/2! -translate-x-1/2! grid grid-cols-12 gap-4 lg:gap-6 xl:gap-8 animate-in fade-in-0 slide-in-from-top-2 duration-300">
+                    <NavigationMenuContent className="bg-white! border border-neutral-200 shadow-2xl rounded-xl p-4 md:p-5 lg:p-7 xl:p-10 z-50 md:absolute! md:w-[min(95vw,750px)]! lg:w-[min(92vw,1000px)]! xl:w-[1100px]! top-[calc(100%+14px)]! left-1/2! -translate-x-1/2! grid grid-cols-12 gap-4 lg:gap-6 xl:gap-8 animate-in fade-in-0 slide-in-from-top-2 duration-300 before:content-[''] before:absolute before:-top-4 before:inset-x-0 before:h-4">
                       {/* Columns of sublinks */}
                       <div className="col-span-7 grid grid-cols-3 gap-3 md:gap-4 lg:gap-5 xl:gap-6 border-r-2 border-primary/20 pr-4 md:pr-5 lg:pr-6 xl:pr-8">
                         {getCategoriesForItem(item)?.map((cat) => (

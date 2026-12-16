@@ -322,7 +322,10 @@ export const getFilteredProducts = query({
 
     // Filter by category (e.g. "customized-gifts", "corporate-gifts")
     if (args.category) {
-      products = products.filter((p) => p.category === args.category);
+      const catLower = args.category.toLowerCase();
+      products = products.filter(
+        (p) => p.category.toLowerCase() === catLower,
+      );
     }
 
     // Filter by special boolean flags (new-arrival, trending, etc.)
@@ -343,10 +346,14 @@ export const getFilteredProducts = query({
       }
     }
 
-    // Filter by tags (AND logic)
+    // Filter by tags (AND logic, case-insensitive; also match subCategory)
     if (args.tags && args.tags.length > 0) {
       products = products.filter((p) =>
-        args.tags?.every((tag) => p.tags.includes(tag)),
+        args.tags?.every(
+          (tag) =>
+            p.tags.some((t) => t.toLowerCase() === tag.toLowerCase()) ||
+            p.subCategory?.toLowerCase() === tag.toLowerCase(),
+        ),
       );
     }
 
