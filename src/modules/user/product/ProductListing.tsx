@@ -34,7 +34,7 @@ import ProductFilters, {
   SORT_OPTIONS,
   type SortOption,
 } from "./ProductFilters";
-import ProductHeroSlider from "./ProductHeroSlider";
+// import ProductHeroSlider from "./ProductHeroSlider";
 
 interface ProductListingProps {
   defaultTag?: string;
@@ -358,7 +358,7 @@ export default function ProductListing({
   return (
     <div className="min-h-[50vh] bg-white">
       {/* ── FIX 3: Hero Image Slider ── */}
-      <ProductHeroSlider />
+      {/* <ProductHeroSlider /> */}
       {/* Path Indicator / Breadcrumbs */}
       <div className="px-6 md:px-12 lg:px-16 xl:px-20 pt-4 pb-2">
         <nav className="flex items-center gap-1.5 text-xs text-neutral-500">
